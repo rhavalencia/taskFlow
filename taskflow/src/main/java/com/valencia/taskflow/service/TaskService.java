@@ -1,7 +1,5 @@
 package com.valencia.taskflow.service;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,9 +23,6 @@ public class TaskService {
 		return taskRepository.save(task);
 	}
 
-	public List<Task> getAllTasks() {
-		return taskRepository.findAll();
-	}
 
 	public Task getTaskById(Long id) {
 		return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
@@ -50,22 +45,6 @@ public class TaskService {
 		Task existingTask = getTaskById(id);
 
 		taskRepository.delete(existingTask);
-	}
-
-	// Filtering
-
-	public List<Task> searchTasks(String keyword, TaskStatus status) {
-
-		if (keyword != null && !keyword.isBlank() && status != null) {
-			return taskRepository.findByTitleContainingIgnoreCaseAndStatus(keyword, status);
-		} else if (keyword != null && !keyword.isBlank()) {
-			return taskRepository.findByTitleContainingIgnoreCase(keyword);
-		} else if (status != null) {
-			return taskRepository.findByStatus(status);
-		} else {
-			return taskRepository.findAll();
-		}
-
 	}
 
 	public Page<Task> searchTasks(String keyword, TaskStatus status, Pageable pageable) {
