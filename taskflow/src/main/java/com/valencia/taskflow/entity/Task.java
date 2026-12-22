@@ -3,6 +3,8 @@ package com.valencia.taskflow.entity;
 import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,8 +30,9 @@ public class Task {
 	@Size(max = 500, message = "Description must not exceed 500 characters.")
 	private String description;
 	
-	@NotBlank(message = "Please select a task status.")
-	private String status;
+	@NotNull(message = "Please select a task status.")
+	@Enumerated(EnumType.STRING)
+	private TaskStatus status;
 	
 	@NotNull(message = "Due date is required.")
 	@FutureOrPresent(message = "Due date cannot be in the past.")
@@ -61,11 +64,11 @@ public class Task {
 		this.description = description;
 	}
 
-	public String getStatus() {
+	public TaskStatus getStatus() {
 		return status;
 	}
 
-	public void setStatus(String status) {
+	public void setStatus(TaskStatus status) {
 		this.status = status;
 	}
 

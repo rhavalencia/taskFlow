@@ -33,11 +33,19 @@
 		</div>
 
 		<label>Status:</label>
+
 		<select th:field="*{status}">
-		    <option value="TODO">TODO</option>
-		    <option value="IN_PROGRESS">IN_PROGRESS</option>
-		    <option value="COMPLETED">COMPLETED</option>
+		    <option value="">-- Select Status --</option>
+		    <option th:each="status : ${T(com.valencia.taskflow.entity.TaskStatus).values()}"
+		            th:value="${status}"
+		            th:text="${status}">
+		    </option>
 		</select>
+
+		<div th:if="${#fields.hasErrors('status')}"
+		     th:errors="*{status}"
+		     style="color:red;">
+		</div>
 
 		<div th:if="${#fields.hasErrors('status')}"
 		     th:errors="*{status}"

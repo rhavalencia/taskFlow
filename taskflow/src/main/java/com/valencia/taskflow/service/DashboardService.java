@@ -2,6 +2,7 @@ package com.valencia.taskflow.service;
 
 import org.springframework.stereotype.Service;
 
+import com.valencia.taskflow.entity.TaskStatus;
 import com.valencia.taskflow.repository.TaskRepository;
 
 @Service
@@ -18,10 +19,10 @@ public class DashboardService {
 	}
 
 	public long getPendingTasks() {
-		return taskRepository.countByStatus("TODO");
+		return taskRepository.countByStatus(TaskStatus.TODO);
 	}
 
 	public long getCompletedTasks() {
-		return taskRepository.countByStatus("COMPLETED");
+		return taskRepository.countByStatus(TaskStatus.COMPLETED);
 	}
 }

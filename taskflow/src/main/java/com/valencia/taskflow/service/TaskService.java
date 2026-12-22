@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.valencia.taskflow.entity.Task;
+import com.valencia.taskflow.entity.TaskStatus;
 import com.valencia.taskflow.exception.TaskNotFoundException;
 import com.valencia.taskflow.repository.TaskRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +46,23 @@ public class TaskService {
 	public void deleteTask(Long id) {
 
 		Task existingTask = getTaskById(id);
-		
+
 		taskRepository.delete(existingTask);
+	}
+
+	// Filtering
+
+	public List<Task> searchTasks(String keyword, TaskStatus status) {
+
+		if (keyword != null && !keyword.isBlank() && status != null) {
+			return taskRepository.findByTitleContainingIgnoreCaseAndStatus(keyword, status);
+		} else if (keyword != null && !keyword.isBlank()) {
+			return taskRepository.findByTitleContainingIgnoreCase(keyword);
+		} else if(status != null) {
+			return taskRepository.findByStatus(status);
+		} else {
+			return taskRepository.findAll();
+		}
+
 	}
 }

@@ -1,65 +1,114 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>TaskFlow Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Dashboard</title>
 </head>
 
 <body>
 
-	<h1>Welcome to TaskFlow!</h1>
+    <h1>Welcome to TaskFlow!</h1>
+    <p>Your personal task and learning tracker.</p>
 
-	<p>Your personal task and learning tracker.</p>
+    <h2>Dashboard</h2>
 
-	<h2>Dashboard</h2>
+    <ul>
+        <li>Total Tasks: <span th:text="${totalTasks}">0</span></li>
+        <li>Pending Tasks: <span th:text="${pendingTasks}">0</span></li>
+        <li>Completed Tasks: <span th:text="${completedTasks}">0</span></li>
+    </ul>
 
-	<ul>
-		<li>Total Tasks: <span th:text="${totalTasks}">0</span></li>
-		<li>Pending Tasks: <span th:text="${pendingTasks}">0</span></li>
-		<li>Completed Tasks: <span th:text="${completedTasks}">0</span></li>
-	</ul>
+    <h2>My Tasks</h2>
 
-	<h2>My Tasks</h2>
+    <!-- Search and Filter Form -->
+    <form th:action="@{/}" method="get">
 
-	<a th:href="@{/tasks/new}">+ Create New Task</a>
+        <label for="keyword">Search Task:</label>
+        <input type="text"
+               id="keyword"
+               name="keyword"
+               placeholder="Enter task title..."
+               th:value="${keyword}">
 
-	<table border="1">
-	    <thead>
-	        <tr>
-	            <th>ID</th>
-	            <th>Title</th>
-	            <th>Description</th>
-	            <th>Status</th>
-	            <th>Due Date</th>
-	            <th>Actions</th>
-	        </tr>
-	    </thead>
+        <label for="status">Filter by Status:</label>
+        <select id="status" name="status">
 
-	    <tbody>
-	        <tr th:each="task : ${tasks}">
-	            <td th:text="${task.id}"></td>
-	            <td th:text="${task.title}"></td>
-	            <td th:text="${task.description}"></td>
-	            <td th:text="${task.status}"></td>
-	            <td th:text="${task.dueDate}"></td>
+            <option value="">All Statuses</option>
 
-				<td>
-				    <a th:href="@{/tasks/edit/{id}(id=${task.id})}">Edit</a>
+            <option th:each="status : ${statuses}"
+                    th:value="${status}"
+                    th:text="${status}"
+                    th:selected="${status == selectedStatus}">
+            </option>
 
-				    <form th:action="@{/tasks/delete/{id}(id=${task.id})}"
-				          method="post"
-				          style="display:inline;"
-				          onsubmit="return confirm('Are you sure you want to delete this task?');">
+        </select>
 
-				        <button type="submit">Delete</button>
-				    </form>
-				</td>
-	        </tr>
-	    </tbody>
-	</table>
+        <button type="submit">Search / Filter</button>
+
+        <a th:href="@{/}">Clear Filters</a>
+
+    </form>
+
+    <br>
+
+    <a th:href="@{/tasks/new}">+ Create New Task</a>
+
+    <br><br>
+
+    <!-- Task Table -->
+    <table border="1">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="task : ${tasks}">
+
+                <td th:text="${task.id}"></td>
+                <td th:text="${task.title}"></td>
+                <td th:text="${task.description}"></td>
+                <td th:text="${task.status}"></td>
+                <td th:text="${task.dueDate}"></td>
+
+                <td>
+
+                    <a th:href="@{/tasks/edit/{id}(id=${task.id})}">
+                        Edit
+                    </a>
+
+                    <form th:action="@{/tasks/delete/{id}(id=${task.id})}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                        <button type="submit">Delete</button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            <!-- Empty Search Results -->
+            <tr th:if="${#lists.isEmpty(tasks)}">
+                <td colspan="6">No tasks found.</td>
+            </tr>
+
+        </tbody>
+
+    </table>
 
 </body>
-
 </html>
