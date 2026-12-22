@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Task - TaskFlow</title>
+</head>
+<body>
+
+	<h2 th:text="${task.id == null ? 'Create New Task' : 'Edit Task'}">
+	</h2>
+
+	<form th:action="@{/tasks}" th:object="${task}" method="post" novalidate>
+
+	    <!-- Important: Preserve existing Task ID -->
+	    <input type="hidden" th:field="*{id}">
+
+		<label>Title:</label>
+		<input type="text" th:field="*{title}">
+
+		<div th:if="${#fields.hasErrors('title')}"
+		     th:errors="*{title}"
+		     style="color:red;">
+		</div>
+
+		<label>Description:</label>
+		<textarea th:field="*{description}"></textarea>
+
+		<div th:if="${#fields.hasErrors('description')}"
+		     th:errors="*{description}"
+		     style="color:red;">
+		</div>
+
+		<label>Status:</label>
+		<select th:field="*{status}">
+		    <option value="TODO">TODO</option>
+		    <option value="IN_PROGRESS">IN_PROGRESS</option>
+		    <option value="COMPLETED">COMPLETED</option>
+		</select>
+
+		<div th:if="${#fields.hasErrors('status')}"
+		     th:errors="*{status}"
+		     style="color:red;">
+		</div>
+
+		<label>Due Date:</label>
+		<input type="date" th:field="*{dueDate}">
+
+		<div th:if="${#fields.hasErrors('dueDate')}"
+		     th:errors="*{dueDate}"
+		     style="color:red;">
+		</div>
+		
+	    <button type="submit"
+	            th:text="${task.id == null ? 'Create Task' : 'Update Task'}">
+	    </button>
+
+	</form>
+</body>
+</html>
