@@ -2,6 +2,8 @@ package com.valencia.taskflow.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.valencia.taskflow.entity.Task;
@@ -58,11 +60,33 @@ public class TaskService {
 			return taskRepository.findByTitleContainingIgnoreCaseAndStatus(keyword, status);
 		} else if (keyword != null && !keyword.isBlank()) {
 			return taskRepository.findByTitleContainingIgnoreCase(keyword);
-		} else if(status != null) {
+		} else if (status != null) {
 			return taskRepository.findByStatus(status);
 		} else {
 			return taskRepository.findAll();
 		}
 
 	}
+
+	public Page<Task> searchTasks(String keyword, TaskStatus status, Pageable pageable) {
+
+		if (keyword != null && !keyword.isBlank() && status != null) {
+
+			return taskRepository.findByTitleContainingIgnoreCaseAndStatus(keyword, status, pageable);
+
+		} else if (keyword != null && !keyword.isBlank()) {
+
+			return taskRepository.findByTitleContainingIgnoreCase(keyword, pageable);
+
+		} else if (status != null) {
+
+			return taskRepository.findByStatus(status, pageable);
+
+		} else {
+
+			return taskRepository.findAll(pageable);
+		}
+	}
+
+
 }

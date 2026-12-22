@@ -1,114 +1,189 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow Dashboard</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>TaskFlow Dashboard</title>
 </head>
 
 <body>
 
-    <h1>Welcome to TaskFlow!</h1>
-    <p>Your personal task and learning tracker.</p>
+	<h1>Welcome to TaskFlow!</h1>
+	<p>Your personal task and learning tracker.</p>
 
-    <h2>Dashboard</h2>
+	<h2>Dashboard</h2>
 
-    <ul>
-        <li>Total Tasks: <span th:text="${totalTasks}">0</span></li>
-        <li>Pending Tasks: <span th:text="${pendingTasks}">0</span></li>
-        <li>Completed Tasks: <span th:text="${completedTasks}">0</span></li>
-    </ul>
+	<ul>
+		<li>Total Tasks: <span th:text="${totalTasks}">0</span></li>
+		<li>Pending Tasks: <span th:text="${pendingTasks}">0</span></li>
+		<li>Completed Tasks: <span th:text="${completedTasks}">0</span></li>
+	</ul>
 
-    <h2>My Tasks</h2>
+	<h2>My Tasks</h2>
 
-    <!-- Search and Filter Form -->
-    <form th:action="@{/}" method="get">
+	<!-- Search and Filter Form -->
+	<form th:action="@{/}" method="get">
 
-        <label for="keyword">Search Task:</label>
-        <input type="text"
-               id="keyword"
-               name="keyword"
-               placeholder="Enter task title..."
-               th:value="${keyword}">
+		<label for="keyword">Search Task:</label>
+		<input type="text" id="keyword" name="keyword" placeholder="Enter task title..." th:value="${keyword}">
 
-        <label for="status">Filter by Status:</label>
-        <select id="status" name="status">
+		<label for="status">Filter by Status:</label>
+		<select id="status" name="status">
+			<option value="">All Statuses</option>
+			<option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"
+				th:selected="${status == selectedStatus}">
+			</option>
+		</select>
 
-            <option value="">All Statuses</option>
+		<!-- Preserve sorting and page size when searching -->
+		<input type="hidden" name="sortBy" th:value="${sortBy}">
+		<input type="hidden" name="direction" th:value="${direction}">
+		<input type="hidden" name="size" th:value="${size}">
 
-            <option th:each="status : ${statuses}"
-                    th:value="${status}"
-                    th:text="${status}"
-                    th:selected="${status == selectedStatus}">
-            </option>
+		<button type="submit">Search / Filter</button>
+		<a th:href="@{/}">Clear Filters</a>
 
-        </select>
+	</form>
 
-        <button type="submit">Search / Filter</button>
+	<br>
 
-        <a th:href="@{/}">Clear Filters</a>
+	<a th:href="@{/tasks/new}">+ Create New Task</a>
 
-    </form>
+	<br><br>
 
-    <br>
+	<!-- Sorting and Page Size Controls -->
+	<form th:action="@{/}" method="get">
 
-    <a th:href="@{/tasks/new}">+ Create New Task</a>
+		<input type="hidden" name="keyword" th:value="${keyword}">
+		<input type="hidden" name="status" th:value="${selectedStatus}">
 
-    <br><br>
+		<label for="sortBy">Sort By:</label>
+		<select name="sortBy" id="sortBy">
+			<option value="dueDate" th:selected="${sortBy == 'dueDate'}">Due Date</option>
+			<option value="title" th:selected="${sortBy == 'title'}">Title</option>
+			<option value="status" th:selected="${sortBy == 'status'}">Status</option>
+		</select>
 
-    <!-- Task Table -->
-    <table border="1">
+		<label for="direction">Direction:</label>
+		<select name="direction" id="direction">
+			<option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+			<option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+		</select>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Due Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+		<label for="size">Tasks per page:</label>
+		<select name="size" id="size">
+			<option value="5" th:selected="${size == 5}">5</option>
+			<option value="10" th:selected="${size == 10}">10</option>
+			<option value="20" th:selected="${size == 20}">20</option>
+		</select>
 
-        <tbody>
+		<button type="submit">Apply</button>
 
-            <tr th:each="task : ${tasks}">
+	</form>
 
-                <td th:text="${task.id}"></td>
-                <td th:text="${task.title}"></td>
-                <td th:text="${task.description}"></td>
-                <td th:text="${task.status}"></td>
-                <td th:text="${task.dueDate}"></td>
+	<br>
 
-                <td>
+	<!-- Task Table -->
+	<table border="1">
 
-                    <a th:href="@{/tasks/edit/{id}(id=${task.id})}">
-                        Edit
-                    </a>
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Title</th>
+				<th>Description</th>
+				<th>Status</th>
+				<th>Due Date</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
 
-                    <form th:action="@{/tasks/delete/{id}(id=${task.id})}"
-                          method="post"
-                          style="display:inline;"
-                          onsubmit="return confirm('Are you sure you want to delete this task?');">
+		<tbody>
 
-                        <button type="submit">Delete</button>
+			<tr th:each="task : ${tasks}">
+				<td th:text="${task.id}"></td>
+				<td th:text="${task.title}"></td>
+				<td th:text="${task.description}"></td>
+				<td th:text="${task.status}"></td>
+				<td th:text="${task.dueDate}"></td>
 
-                    </form>
+				<td>
+					<a th:href="@{/tasks/edit/{id}(id=${task.id})}">
+						Edit
+					</a>
 
-                </td>
+					<form th:action="@{/tasks/delete/{id}(id=${task.id})}" method="post" style="display:inline;"
+						onsubmit="return confirm('Are you sure you want to delete this task?');">
 
-            </tr>
+						<button type="submit">Delete</button>
+					</form>
+				</td>
+			</tr>
 
-            <!-- Empty Search Results -->
-            <tr th:if="${#lists.isEmpty(tasks)}">
-                <td colspan="6">No tasks found.</td>
-            </tr>
+			<tr th:if="${#lists.isEmpty(tasks)}">
+				<td colspan="6">No tasks found.</td>
+			</tr>
 
-        </tbody>
+		</tbody>
 
-    </table>
+	</table>
+
+	<br>
+
+	<!-- Pagination Information -->
+	<p>
+		Total matching tasks:
+		<strong th:text="${totalItems}">0</strong>
+	</p>
+
+	<p th:if="${totalPages > 0}">
+		Page <strong th:text="${currentPage + 1}">1</strong>
+		of <strong th:text="${totalPages}">1</strong>
+	</p>
+
+	<!-- Pagination Navigation -->
+	<div th:if="${totalPages > 1}">
+
+		<!-- Previous -->
+		<a th:if="${currentPage > 0}" th:href="@{/(page=${currentPage - 1},
+                       size=${size},
+                       keyword=${keyword},
+                       status=${selectedStatus},
+                       sortBy=${sortBy},
+                       direction=${direction})}">
+			Previous
+		</a>
+
+		<!-- Page Numbers -->
+		<span th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}">
+
+			<a th:if="${pageNumber != currentPage}" th:href="@{/(page=${pageNumber},
+                           size=${size},
+                           keyword=${keyword},
+                           status=${selectedStatus},
+                           sortBy=${sortBy},
+                           direction=${direction})}" th:text="${pageNumber + 1}">
+			</a>
+
+			<strong th:if="${pageNumber == currentPage}" th:text="${pageNumber + 1}">
+			</strong>
+
+			&nbsp;
+
+		</span>
+
+		<!-- Next -->
+		<a th:if="${currentPage < totalPages - 1}" th:href="@{/(page=${currentPage + 1},
+                       size=${size},
+                       keyword=${keyword},
+                       status=${selectedStatus},
+                       sortBy=${sortBy},
+                       direction=${direction})}">
+			Next
+		</a>
+
+	</div>
 
 </body>
+
 </html>
