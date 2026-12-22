@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -201,7 +203,7 @@ public class TaskServiceTest {
 		assertEquals(1, result.getTotalElements());
 		assertSame(task, result.getContent().get(0));
 
-		verify(taskRepository, times(1)).findByTitleContainingIgnoreCaseAndStatus(keyword, status, pageable);
+		verify(taskRepository).findByTitleContainingIgnoreCaseAndStatus(eq("Java"), eq(TaskStatus.TODO), eq(pageable));
 	}
 
 	@Test
@@ -290,6 +292,100 @@ public class TaskServiceTest {
 		assertSame(task2, result.getContent().get(1));
 
 		verify(taskRepository, times(1)).findAll(pageable);
+	}
+
+	@Test
+	void createTask_shouldPassCorrectTaskToRepository() {
+
+		// Arrange
+		Task task = new Task();
+		task.setTitle("Build REST API");
+		task.setDescription("Develop TaskFlow REST endpoints");
+		task.setStatus(TaskStatus.TODO);
+		task.setDueDate(LocalDate.now());
+
+		when(taskRepository.save(any(Task.class))).thenReturn(task);
+
+		// Act
+		taskService.createTask(task);
+
+		// Assert
+		ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
+
+		verify(taskRepository).save(taskCaptor.capture());
+
+		Task capturedTask = taskCaptor.getValue();
+
+		assertEquals("Build REST API", capturedTask.getTitle());
+		assertEquals("Develop TaskFlow REST endpoints", capturedTask.getDescription());
+		assertEquals(TaskStatus.TODO, capturedTask.getStatus());
+		assertEquals(LocalDate.now(), capturedTask.getDueDate());
+	}
+
+	@Test
+	void searchTasks_shouldReturnAllTasks_whenKeywordIsBlank() {
+
+		// Arrange
+		String keyword = "";
+		Pageable pageable = PageRequest.of(0, 5);
+
+		Page<Task> expectedPage = new PageImpl<>(List.of(), pageable, 0);
+
+		when(taskRepository.findAll(pageable)).thenReturn(expectedPage);
+
+		// Act
+		Page<Task> result = taskService.searchTasks(keyword, null, pageable);
+
+		// Assert
+		assertEquals(0, result.getTotalElements());
+
+		verify(taskRepository).findAll(pageable);
+
+		verify(taskRepository, never()).findByTitleContainingIgnoreCase(any(String.class), any(Pageable.class));
+	}
+
+	@Test
+	void searchTasks_shouldReturnAllTasks_whenKeywordContainsOnlyWhitespace() {
+
+		// Arrange
+		String keyword = "   ";
+		Pageable pageable = PageRequest.of(0, 5);
+
+		Page<Task> expectedPage = new PageImpl<>(List.of(), pageable, 0);
+
+		when(taskRepository.findAll(pageable)).thenReturn(expectedPage);
+
+		// Act
+		Page<Task> result = taskService.searchTasks(keyword, null, pageable);
+
+		// Assert
+		assertEquals(0, result.getTotalElements());
+
+		verify(taskRepository).findAll(pageable);
+
+		verify(taskRepository, never()).findByTitleContainingIgnoreCase(any(String.class), any(Pageable.class));
+	}
+
+	@Test
+	void searchTasks_shouldFilterByStatus_whenKeywordIsNull() {
+
+		// Arrange
+		Pageable pageable = PageRequest.of(0, 5);
+		TaskStatus status = TaskStatus.TODO;
+
+		Page<Task> expectedPage = new PageImpl<>(List.of(), pageable, 0);
+
+		when(taskRepository.findByStatus(status, pageable)).thenReturn(expectedPage);
+
+		// Act
+		Page<Task> result = taskService.searchTasks(null, status, pageable);
+
+		// Assert
+		assertEquals(0, result.getTotalElements());
+
+		verify(taskRepository).findByStatus(status, pageable);
+
+		verify(taskRepository, never()).findAll(pageable);
 	}
 
 }
