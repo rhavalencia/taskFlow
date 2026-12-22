@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 import com.valencia.taskflow.entity.Task;
 import com.valencia.taskflow.exception.TaskNotFoundException;
 import com.valencia.taskflow.repository.TaskRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class TaskService {
 	private final TaskRepository taskRepository;
 
@@ -29,10 +31,21 @@ public class TaskService {
 	}
 
 	public Task updateTask(Task task) {
-		return taskRepository.save(task);
+
+		Task existingTask = getTaskById(task.getId());
+
+		existingTask.setTitle(task.getTitle());
+		existingTask.setDescription(task.getDescription());
+		existingTask.setStatus(task.getStatus());
+		existingTask.setDueDate(task.getDueDate());
+
+		return existingTask;
 	}
-	
+
 	public void deleteTask(Long id) {
-	    taskRepository.deleteById(id);
+
+		Task existingTask = getTaskById(id);
+		
+		taskRepository.delete(existingTask);
 	}
 }
