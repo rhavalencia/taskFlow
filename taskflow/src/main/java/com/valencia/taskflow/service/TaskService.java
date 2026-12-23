@@ -5,6 +5,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.valencia.taskflow.dto.TaskMapper;
+import com.valencia.taskflow.dto.TaskRequestDTO;
+import com.valencia.taskflow.dto.TaskResponseDTO;
 import com.valencia.taskflow.entity.Task;
 import com.valencia.taskflow.entity.TaskStatus;
 import com.valencia.taskflow.exception.TaskNotFoundException;
@@ -14,14 +17,22 @@ import com.valencia.taskflow.repository.TaskRepository;
 @Service
 public class TaskService {
 	private final TaskRepository taskRepository;
+	private final TaskMapper taskMapper;
 
-	public TaskService(TaskRepository taskRepository) {
-		this.taskRepository = taskRepository;
+	public TaskService(TaskRepository taskRepository, TaskMapper taskMapper) {
+	    this.taskRepository = taskRepository;
+	    this.taskMapper = taskMapper;
 	}
+
 	
 	@Transactional
-	public Task createTask(Task task) {
-		return taskRepository.save(task);
+	public TaskResponseDTO createTask(TaskRequestDTO dto) {
+
+	    Task task = taskMapper.toEntity(dto);
+
+	    Task savedTask = taskRepository.save(task);
+
+	    return taskMapper.toResponseDTO(savedTask);
 	}
 
 	@Transactional(readOnly = true)
@@ -30,17 +41,17 @@ public class TaskService {
 	}
 	
 	@Transactional
-	public Task updateTask(Task task) {
+	public TaskResponseDTO updateTask(TaskRequestDTO dto) {
 
-		Task existingTask = getTaskById(task.getId());
+	    Task existingTask = getTaskById(dto.getId());
 
-		existingTask.setTitle(task.getTitle());
-		existingTask.setDescription(task.getDescription());
-		existingTask.setStatus(task.getStatus());
-		existingTask.setDueDate(task.getDueDate());
-		existingTask.setPriority(task.getPriority());
-		
-		return existingTask;
+	    existingTask.setTitle(dto.getTitle());
+	    existingTask.setDescription(dto.getDescription());
+	    existingTask.setStatus(dto.getStatus());
+	    existingTask.setDueDate(dto.getDueDate());
+	    existingTask.setPriority(dto.getPriority());
+
+	    return taskMapper.toResponseDTO(existingTask);
 	}
 	
 	@Transactional

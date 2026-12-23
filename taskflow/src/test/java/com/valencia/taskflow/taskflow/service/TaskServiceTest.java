@@ -17,7 +17,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -30,6 +29,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import com.valencia.taskflow.dto.TaskMapper;
+import com.valencia.taskflow.dto.TaskRequestDTO;
+import com.valencia.taskflow.dto.TaskResponseDTO;
 import com.valencia.taskflow.entity.Task;
 import com.valencia.taskflow.entity.TaskPriority;
 import com.valencia.taskflow.entity.TaskStatus;
@@ -46,26 +48,40 @@ public class TaskServiceTest {
 	@InjectMocks
 	private TaskService taskService;
 
+	@Mock
+	private TaskMapper taskMapper;
+
 	@Test
-	void createTask_shouldSaveAndReturnTask() {
+	void createTask_shouldMapSaveAndReturnResponseDTO() {
 
 		// Arrange
+		TaskRequestDTO requestDTO = new TaskRequestDTO();
+		requestDTO.setTitle("Learn Spring Boot");
+		requestDTO.setPriority(TaskPriority.HIGH);
+
 		Task task = new Task();
+		task.setTitle("Learn Spring Boot");
+		task.setPriority(TaskPriority.HIGH);
 
-		task.setTitle("Learn Mockito");
-		task.setDescription("Practice with unit testing");
-		task.setStatus(TaskStatus.TODO);
-		task.setDueDate(LocalDate.now());
+		TaskResponseDTO responseDTO = new TaskResponseDTO();
+		responseDTO.setTitle("Learn Spring Boot");
+		responseDTO.setPriority(TaskPriority.HIGH);
 
+		when(taskMapper.toEntity(requestDTO)).thenReturn(task);
 		when(taskRepository.save(task)).thenReturn(task);
+		when(taskMapper.toResponseDTO(task)).thenReturn(responseDTO);
 
 		// Act
-		Task savedTask = taskService.createTask(task);
+		TaskResponseDTO result = taskService.createTask(requestDTO);
 
 		// Assert
-		assertSame(task, savedTask);
+		assertSame(responseDTO, result);
+		assertEquals("Learn Spring Boot", result.getTitle());
+		assertEquals(TaskPriority.HIGH, result.getPriority());
 
-		verify(taskRepository, times(1)).save(task);
+		verify(taskMapper).toEntity(requestDTO);
+		verify(taskRepository).save(task);
+		verify(taskMapper).toResponseDTO(task);
 	}
 
 	@Test
@@ -106,6 +122,7 @@ public class TaskServiceTest {
 
 	@Test
 	void updateTask_shouldUpdateExistingTask() {
+
 		// Arrange
 		Long taskId = 1L;
 
@@ -117,29 +134,39 @@ public class TaskServiceTest {
 		existingTask.setDueDate(LocalDate.now());
 		existingTask.setPriority(TaskPriority.HIGH);
 
-		Task updatedTask = new Task();
-		updatedTask.setId(taskId);
-		updatedTask.setTitle("Updated Title");
-		updatedTask.setDescription("Updated Description");
-		updatedTask.setStatus(TaskStatus.IN_PROGRESS);
-		updatedTask.setDueDate(LocalDate.now().plusDays(5));
-		updatedTask.setPriority(TaskPriority.LOW);
+		TaskRequestDTO requestDTO = new TaskRequestDTO();
+		requestDTO.setId(taskId);
+		requestDTO.setTitle("Updated Title");
+		requestDTO.setDescription("Updated Description");
+		requestDTO.setStatus(TaskStatus.IN_PROGRESS);
+		requestDTO.setDueDate(LocalDate.now().plusDays(5));
+		requestDTO.setPriority(TaskPriority.LOW);
 
-		// Stub
+		TaskResponseDTO responseDTO = new TaskResponseDTO();
+		responseDTO.setId(taskId);
+		responseDTO.setTitle("Updated Title");
+		responseDTO.setDescription("Updated Description");
+		responseDTO.setStatus(TaskStatus.IN_PROGRESS);
+		responseDTO.setDueDate(LocalDate.now().plusDays(5));
+		responseDTO.setPriority(TaskPriority.LOW);
+
 		when(taskRepository.findById(taskId)).thenReturn(Optional.of(existingTask));
 
+		when(taskMapper.toResponseDTO(existingTask)).thenReturn(responseDTO);
+
 		// Act
-		Task result = taskService.updateTask(updatedTask);
+		TaskResponseDTO result = taskService.updateTask(requestDTO);
 
 		// Assert
-		assertSame(existingTask, result);
+		assertSame(responseDTO, result);
 		assertEquals("Updated Title", result.getTitle());
 		assertEquals("Updated Description", result.getDescription());
 		assertEquals(TaskStatus.IN_PROGRESS, result.getStatus());
 		assertEquals(LocalDate.now().plusDays(5), result.getDueDate());
 		assertEquals(TaskPriority.LOW, result.getPriority());
 
-		verify(taskRepository, times(1)).findById(taskId);
+		verify(taskRepository).findById(taskId);
+		verify(taskMapper).toResponseDTO(existingTask);
 		verify(taskRepository, never()).save(any(Task.class));
 	}
 
@@ -311,33 +338,6 @@ public class TaskServiceTest {
 		verify(taskRepository, times(1)).findAll(pageable);
 	}
 
-	@Test
-	void createTask_shouldPassCorrectTaskToRepository() {
-
-		// Arrange
-		Task task = new Task();
-		task.setTitle("Build REST API");
-		task.setDescription("Develop TaskFlow REST endpoints");
-		task.setStatus(TaskStatus.TODO);
-		task.setDueDate(LocalDate.now());
-
-		when(taskRepository.save(any(Task.class))).thenReturn(task);
-
-		// Act
-		taskService.createTask(task);
-
-		// Assert
-		ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
-
-		verify(taskRepository).save(taskCaptor.capture());
-
-		Task capturedTask = taskCaptor.getValue();
-
-		assertEquals("Build REST API", capturedTask.getTitle());
-		assertEquals("Develop TaskFlow REST endpoints", capturedTask.getDescription());
-		assertEquals(TaskStatus.TODO, capturedTask.getStatus());
-		assertEquals(LocalDate.now(), capturedTask.getDueDate());
-	}
 
 	@Test
 	void searchTasks_shouldReturnAllTasks_whenKeywordIsBlank() {
