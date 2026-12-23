@@ -83,4 +83,95 @@ class TaskRepositoryTest {
 		assertEquals("Write Documentation", results.getContent().get(0).getTitle());
 		assertEquals(TaskStatus.TODO, results.getContent().get(0).getStatus());
 	}
+
+	@Test
+	void shouldFindTasksByTitleIgnoreCase() {
+
+		// Arrange: Create first task
+		Task task1 = new Task();
+		task1.setTitle("Write Documentation");
+		task1.setDescription("Prepare project documentation");
+		task1.setStatus(TaskStatus.TODO);
+		task1.setDueDate(LocalDate.now().plusDays(5));
+
+		// Arrange: Create second task
+		Task task2 = new Task();
+		task2.setTitle("Fix Login Bug");
+		task2.setDescription("Resolve authentication issue");
+		task2.setStatus(TaskStatus.IN_PROGRESS);
+		task2.setDueDate(LocalDate.now().plusDays(3));
+
+		// Save test data
+		taskRepository.save(task1);
+		taskRepository.save(task2);
+		taskRepository.flush();
+
+		// Act: Search using lowercase keyword
+		Pageable pageable = PageRequest.of(0, 10);
+
+		Page<Task> results = taskRepository.findByTitleContainingIgnoreCase("documentation", pageable);
+
+		// Assert: Verify results
+		assertEquals(1, results.getTotalElements());
+
+		assertEquals("Write Documentation", results.getContent().get(0).getTitle());
+	}
+
+	@Test
+	void shouldReturnPaginatedTasks() {
+
+		for (int i = 1; i <= 5; i++) {
+			Task task = new Task();
+			task.setTitle("Task " + i);
+			task.setDescription("Pagination test task");
+			task.setStatus(TaskStatus.TODO);
+			task.setDueDate(LocalDate.now().plusDays(i));
+
+			taskRepository.save(task);
+		}
+
+		taskRepository.flush();
+
+		Pageable pageable = PageRequest.of(0, 2);
+
+		Page<Task> results = taskRepository.findAll(pageable);
+
+		assertEquals(2, results.getContent().size());
+		assertEquals(5, results.getTotalElements());
+		assertEquals(3, results.getTotalPages());
+		assertEquals(0, results.getNumber());
+	}
+	
+	@Test
+	void shouldCountTasksByStatus() {
+
+	    // Create 3 TODO tasks
+	    for (int i = 1; i <= 3; i++) {
+	        Task task = new Task();
+	        task.setTitle("Todo Task " + i);
+	        task.setDescription("Testing TODO count");
+	        task.setStatus(TaskStatus.TODO);
+	        task.setDueDate(LocalDate.now().plusDays(i));
+
+	        taskRepository.save(task);
+	    }
+
+	    // Create 2 COMPLETED tasks
+	    for (int i = 1; i <= 2; i++) {
+	        Task task = new Task();
+	        task.setTitle("Completed Task " + i);
+	        task.setDescription("Testing COMPLETED count");
+	        task.setStatus(TaskStatus.COMPLETED);
+	        task.setDueDate(LocalDate.now().plusDays(i));
+
+	        taskRepository.save(task);
+	    }
+
+	    taskRepository.flush();
+
+	    // Verify counts
+	    assertEquals(3, taskRepository.countByStatus(TaskStatus.TODO));
+	    assertEquals(2, taskRepository.countByStatus(TaskStatus.COMPLETED));
+	}
+
 }
