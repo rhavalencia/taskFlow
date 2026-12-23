@@ -2,6 +2,7 @@ package com.valencia.taskflow.entity;
 
 import java.time.LocalDate;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -37,6 +38,11 @@ public class Task {
 	@NotNull(message = "Due date is required.")
 	@FutureOrPresent(message = "Due date cannot be in the past.")
 	private LocalDate dueDate;
+	
+	@NotNull(message = "Priority is required.")
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 10)
+	private TaskPriority priority = TaskPriority.MEDIUM;
 	
 	public Task() {}
 
@@ -78,6 +84,14 @@ public class Task {
 
 	public void setDueDate(LocalDate dueDate) {
 		this.dueDate = dueDate;
+	}
+
+	public TaskPriority getPriority() {
+		return priority;
+	}
+
+	public void setPriority(TaskPriority priority) {
+		this.priority = priority;
 	}
 	
 

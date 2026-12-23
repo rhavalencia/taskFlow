@@ -1,69 +1,71 @@
 
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Task - TaskFlow</title>
+    <title>TaskFlow - Task Form</title>
 </head>
+
 <body>
 
-	<h2 th:text="${task.id == null ? 'Create New Task' : 'Edit Task'}">
-	</h2>
+    <h2 th:text="${task.id == null ? 'Create New Task' : 'Edit Task'}">
+    </h2>
 
-	<form th:action="@{/tasks}" th:object="${task}" method="post" novalidate>
+    <form th:action="@{/tasks}" th:object="${task}" method="post" novalidate>
 
-	    <!-- Important: Preserve existing Task ID -->
-	    <input type="hidden" th:field="*{id}">
+        <!-- Preserve existing Task ID -->
+        <input type="hidden" th:field="*{id}">
 
-		<label>Title:</label>
-		<input type="text" th:field="*{title}">
+        <label>Title:</label>
+        <input type="text" th:field="*{title}">
+        <div th:if="${#fields.hasErrors('title')}"
+             th:errors="*{title}" style="color:red;">
+        </div>
 
-		<div th:if="${#fields.hasErrors('title')}"
-		     th:errors="*{title}"
-		     style="color:red;">
-		</div>
+        <label>Description:</label>
+        <textarea th:field="*{description}"></textarea>
+        <div th:if="${#fields.hasErrors('description')}"
+             th:errors="*{description}" style="color:red;">
+        </div>
 
-		<label>Description:</label>
-		<textarea th:field="*{description}"></textarea>
+        <label>Status:</label>
+        <select th:field="*{status}">
+            <option value="">-- Select Status --</option>
+            <option th:each="status : ${T(com.valencia.taskflow.entity.TaskStatus).values()}"
+                    th:value="${status}"
+                    th:text="${status}">
+            </option>
+        </select>
+        <div th:if="${#fields.hasErrors('status')}"
+             th:errors="*{status}" style="color:red;">
+        </div>
 
-		<div th:if="${#fields.hasErrors('description')}"
-		     th:errors="*{description}"
-		     style="color:red;">
-		</div>
+        <!-- NEW: Priority -->
+        <label>Priority:</label>
+        <select th:field="*{priority}">
+            <option value="">-- Select Priority --</option>
+            <option th:each="priority : ${T(com.valencia.taskflow.entity.TaskPriority).values()}"
+                    th:value="${priority}"
+                    th:text="${priority}">
+            </option>
+        </select>
+        <div th:if="${#fields.hasErrors('priority')}"
+             th:errors="*{priority}" style="color:red;">
+        </div>
 
-		<label>Status:</label>
+        <label>Due Date:</label>
+        <input type="date" th:field="*{dueDate}">
+        <div th:if="${#fields.hasErrors('dueDate')}"
+             th:errors="*{dueDate}" style="color:red;">
+        </div>
 
-		<select th:field="*{status}">
-		    <option value="">-- Select Status --</option>
-		    <option th:each="status : ${T(com.valencia.taskflow.entity.TaskStatus).values()}"
-		            th:value="${status}"
-		            th:text="${status}">
-		    </option>
-		</select>
+        <button type="submit"
+                th:text="${task.id == null ? 'Create Task' : 'Update Task'}">
+        </button>
 
-		<div th:if="${#fields.hasErrors('status')}"
-		     th:errors="*{status}"
-		     style="color:red;">
-		</div>
+    </form>
 
-		<div th:if="${#fields.hasErrors('status')}"
-		     th:errors="*{status}"
-		     style="color:red;">
-		</div>
-
-		<label>Due Date:</label>
-		<input type="date" th:field="*{dueDate}">
-
-		<div th:if="${#fields.hasErrors('dueDate')}"
-		     th:errors="*{dueDate}"
-		     style="color:red;">
-		</div>
-		
-	    <button type="submit"
-	            th:text="${task.id == null ? 'Create Task' : 'Update Task'}">
-	    </button>
-
-	</form>
 </body>
 </html>

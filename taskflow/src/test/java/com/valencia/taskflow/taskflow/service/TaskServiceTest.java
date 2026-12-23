@@ -31,6 +31,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import com.valencia.taskflow.entity.Task;
+import com.valencia.taskflow.entity.TaskPriority;
 import com.valencia.taskflow.entity.TaskStatus;
 import com.valencia.taskflow.exception.TaskNotFoundException;
 import com.valencia.taskflow.repository.TaskRepository;
@@ -114,6 +115,7 @@ public class TaskServiceTest {
 		existingTask.setDescription("Old Description");
 		existingTask.setStatus(TaskStatus.TODO);
 		existingTask.setDueDate(LocalDate.now());
+		existingTask.setPriority(TaskPriority.HIGH);
 
 		Task updatedTask = new Task();
 		updatedTask.setId(taskId);
@@ -121,6 +123,7 @@ public class TaskServiceTest {
 		updatedTask.setDescription("Updated Description");
 		updatedTask.setStatus(TaskStatus.IN_PROGRESS);
 		updatedTask.setDueDate(LocalDate.now().plusDays(5));
+		updatedTask.setPriority(TaskPriority.LOW);
 
 		// Stub
 		when(taskRepository.findById(taskId)).thenReturn(Optional.of(existingTask));
@@ -134,9 +137,23 @@ public class TaskServiceTest {
 		assertEquals("Updated Description", result.getDescription());
 		assertEquals(TaskStatus.IN_PROGRESS, result.getStatus());
 		assertEquals(LocalDate.now().plusDays(5), result.getDueDate());
+		assertEquals(TaskPriority.LOW, result.getPriority());
 
 		verify(taskRepository, times(1)).findById(taskId);
 		verify(taskRepository, never()).save(any(Task.class));
+	}
+
+	@Test
+	void createTask_shouldUseMediumPriorityByDefault() {
+
+		// Arrange
+		Task task = new Task();
+
+		// Act
+		TaskPriority priority = task.getPriority();
+
+		// Assert
+		assertEquals(TaskPriority.MEDIUM, priority);
 	}
 
 	@Test

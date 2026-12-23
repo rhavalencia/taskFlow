@@ -38,7 +38,8 @@ public class TaskService {
 		existingTask.setDescription(task.getDescription());
 		existingTask.setStatus(task.getStatus());
 		existingTask.setDueDate(task.getDueDate());
-
+		existingTask.setPriority(task.getPriority());
+		
 		return existingTask;
 	}
 	
@@ -70,6 +71,6 @@ public class TaskService {
 			return taskRepository.findAll(pageable);
 		}
 	}
-
+	
 
 }
